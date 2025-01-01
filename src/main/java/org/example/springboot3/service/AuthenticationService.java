@@ -28,6 +28,8 @@ import java.text.ParseException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -48,22 +50,22 @@ public class AuthenticationService {
         boolean authentication =   passwordEncoder.matches(request.getPassword(), password);
         if (!authentication) { throw new AppException(ErrorCode.UNAUTHORIZED);}
 
-        String token = generateToken(request.getUsername());
+        String token = generateToken(user);
 
         return AuthenticationResponse.builder().isAuthenticated(true).token(token).build();
 
     }
 
-    private String generateToken(String username) {
+    private String generateToken(User user) {
         JWSHeader header = new JWSHeader(JWSAlgorithm.HS512);
         JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
-                .subject(username)
+                .subject(user.getUsername())
                 .issuer("demo.hoangdk.com")
                 .issueTime(new Date())
                 .expirationTime(new Date(
                         Instant.now().plus(1, ChronoUnit.HOURS).toEpochMilli()
                 ))
-                .claim("customClaim", "customClaimValue")
+                .claim("scope", buildScope(user.getRoles()))
                 .build();
 
         Payload payload = new Payload(jwtClaimsSet.toJSONObject());
@@ -78,6 +80,10 @@ public class AuthenticationService {
             throw new RuntimeException(e);
         }
 
+    }
+
+    private String buildScope(Set<String> roles) {
+        return String.join(" ", roles);
     }
 
     public IntrospectResponse introspect(IntrospectRequest introspectRequest) throws JOSEException, ParseException {

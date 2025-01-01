@@ -22,15 +22,18 @@ public class UserController {
     }
 
     @PostMapping("")
-    ApiResponse<User> addUser(@RequestBody @Valid UserCreationRequest request) {
-        ApiResponse<User> response= new ApiResponse<>();
+    ApiResponse<UserResponse> addUser(@RequestBody @Valid UserCreationRequest request) {
+        ApiResponse<UserResponse> response= new ApiResponse<>();
         response.setResult(userService.createUser(request));
         return response;
     }
 
     @GetMapping("")
-    List<User> getAllUsers() {
-        return userService.getUsers();
+    ApiResponse<List<UserResponse>> getAllUsers() {
+        List<UserResponse> userResponses =  userService.getUsers();
+        ApiResponse<List<UserResponse>> response= new ApiResponse<>();
+        response.setResult(userResponses);
+        return response;
     }
 
     @GetMapping("/{userId}")
@@ -47,5 +50,13 @@ public class UserController {
     public String deleteUser(@PathVariable String userId) {
         userService.deletedUserById(userId);
         return "User deleted";
+    }
+
+    @GetMapping("/myInfo")
+    ApiResponse<UserResponse> getMyInfo() {
+        UserResponse result = userService.getMyInfo();
+        ApiResponse<UserResponse> response= new ApiResponse<>();
+        response.setResult(result);
+        return response;
     }
 }

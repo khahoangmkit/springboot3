@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.experimental.FieldDefaults;
 
 import java.time.LocalDate;
+import java.util.Set;
 
 @Data
 @Builder
@@ -19,4 +20,5 @@ public class UserCreationRequest {
     String firstName;
     String lastName;
     LocalDate birthday;
+    private Set<String> roles;
 }
